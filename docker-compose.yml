@@ -1,0 +1,21 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: astronomy-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: astronomy_club
+      TZ: Asia/Shanghai
+    ports:
+      - "3306:3306"
+    volumes:
+      - astronomy_mysql_data:/var/lib/mysql
+      - ./docs/sql/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./docs/sql/seed_demo.sql:/docker-entrypoint-initdb.d/02-seed-demo.sql:ro
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+
+volumes:
+  astronomy_mysql_data:

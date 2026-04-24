@@ -1,0 +1,54 @@
+server:
+  port: 8091
+
+spring:
+  profiles:
+    active: prod
+  application:
+    name: astronomy-backend
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/astronomy_club?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: astronomy_club
+    password: astronomy_club
+  servlet:
+    multipart:
+      max-file-size: 30MB
+      max-request-size: 100MB
+  jackson:
+    time-zone: Asia/Shanghai
+    date-format: yyyy-MM-dd HH:mm:ss
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+  global-config:
+    db-config:
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+
+app:
+  jwt:
+    secret: "tianwen-astronomy-club-secret-key-2024"
+    expiration-minutes: 720
+  upload:
+    base-dir: /www/wwwroot/astronomy/uploads
+    public-prefix: /uploads
+    allowed-extensions:
+      - jpg
+      - jpeg
+      - png
+      - webp
+      - gif
+      - pdf
+      - doc
+      - docx
+      - ppt
+      - pptx
+      - xls
+      - xlsx
+  cors:
+    allowed-origins:
+      - https://tianwen.maven666.cloud
+      - http://tianwen.maven666.cloud

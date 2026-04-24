@@ -1,0 +1,19 @@
+server:
+  port: 8091
+
+spring:
+  datasource:
+    url: jdbc:mysql://localhost:3306/astronomy_club?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: astronomy_club
+    password: astronomy_club
+
+app:
+  jwt:
+    secret: "tianwen-astronomy-club-secret-key-2024"
+  upload:
+    base-dir: /www/wwwroot/astronomy/uploads
+    public-prefix: /uploads
+  cors:
+    allowed-origins:
+      - https://tianwen.maven666.cloud
+      - http://tianwen.maven666.cloud

@@ -1,0 +1,369 @@
+CREATE DATABASE IF NOT EXISTS astronomy_club
+  DEFAULT CHARACTER SET utf8mb4
+  COLLATE utf8mb4_unicode_ci;
+
+USE astronomy_club;
+
+CREATE TABLE IF NOT EXISTS tw_admin_user (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  username VARCHAR(50) NOT NULL UNIQUE,
+  password_hash VARCHAR(120) NOT NULL,
+  real_name VARCHAR(50) NOT NULL,
+  avatar_url VARCHAR(255) NULL,
+  phone VARCHAR(30) NULL,
+  email VARCHAR(100) NULL,
+  role_code VARCHAR(50) NOT NULL DEFAULT 'ADMIN',
+  status VARCHAR(20) NOT NULL DEFAULT 'ENABLED',
+  last_login_at DATETIME NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  deleted TINYINT NOT NULL DEFAULT 0
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS tw_role (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  role_code VARCHAR(50) NOT NULL UNIQUE,
+  role_name VARCHAR(50) NOT NULL,
+  description VARCHAR(255) NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  deleted TINYINT NOT NULL DEFAULT 0
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS tw_article_category (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  category_type VARCHAR(30) NOT NULL,
+  name VARCHAR(80) NOT NULL,
+  sort_order INT NOT NULL DEFAULT 0,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  deleted TINYINT NOT NULL DEFAULT 0,
+  UNIQUE KEY uk_article_category_type_name (category_type, name),
+  INDEX idx_article_category_type (category_type)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS tw_article (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  article_type VARCHAR(30) NOT NULL,
+  category_id BIGINT NULL,
+  title VARCHAR(150) NOT NULL,
+  summary VARCHAR(500) NULL,
+  cover_url VARCHAR(255) NULL,
+  content LONGTEXT NOT NULL,
+  author VARCHAR(50) NULL,
+  source VARCHAR(100) NULL,
+  status VARCHAR(20) NOT NULL DEFAULT 'DRAFT',
+  is_top TINYINT NOT NULL DEFAULT 0,
+  view_count BIGINT NOT NULL DEFAULT 0,
+  published_at DATETIME NULL,
+  created_by BIGINT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  deleted TINYINT NOT NULL DEFAULT 0,
+  INDEX idx_article_type_status (article_type, status),
+  INDEX idx_article_category (category_id),
+  INDEX idx_article_published_at (published_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS tw_banner (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  title VARCHAR(120) NOT NULL,
+  subtitle VARCHAR(255) NULL,
+  image_url VARCHAR(255) NOT NULL,
+  link_url VARCHAR(255) NULL,
+  position_code VARCHAR(50) NOT NULL DEFAULT 'HOME',
+  sort_order INT NOT NULL DEFAULT 0,
+  status VARCHAR(20) NOT NULL DEFAULT 'ENABLED',
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  deleted TINYINT NOT NULL DEFAULT 0,
+  INDEX idx_banner_position_status (position_code, status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS tw_activity (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  title VARCHAR(150) NOT NULL,
+  activity_type VARCHAR(40) NOT NULL,
+  cover_url VARCHAR(255) NULL,
+  summary VARCHAR(500) NULL,
+  content LONGTEXT NOT NULL,
+  location VARCHAR(150) NULL,
+  activity_start DATETIME NOT NULL,
+  activity_end DATETIME NULL,
+  signup_start DATETIME NULL,
+  signup_end DATETIME NULL,
+  capacity INT NULL,
+  status VARCHAR(30) NOT NULL DEFAULT 'DRAFT',
+  signup_enabled TINYINT NOT NULL DEFAULT 0,
+  public_name_mode VARCHAR(30) NOT NULL DEFAULT 'NONE',
+  view_count BIGINT NOT NULL DEFAULT 0,
+  created_by BIGINT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  deleted TINYINT NOT NULL DEFAULT 0,
+  INDEX idx_activity_status_start (status, activity_start),
+  INDEX idx_activity_type (activity_type)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS tw_activity_signup (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  activity_id BIGINT NOT NULL,
+  real_name VARCHAR(50) NOT NULL,
+  school_no VARCHAR(50) NULL,
+  grade VARCHAR(50) NULL,
+  class_name VARCHAR(100) NULL,
+  phone VARCHAR(30) NOT NULL,
+  contact_account VARCHAR(100) NULL,
+  reason VARCHAR(500) NULL,
+  remark VARCHAR(500) NULL,
+  agree_public_name TINYINT NOT NULL DEFAULT 0,
+  status VARCHAR(20) NOT NULL DEFAULT 'PENDING',
+  audit_remark VARCHAR(500) NULL,
+  audited_by BIGINT NULL,
+  audited_at DATETIME NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  deleted TINYINT NOT NULL DEFAULT 0,
+  INDEX idx_activity_signup_activity (activity_id),
+  INDEX idx_activity_signup_status (status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS tw_activity_album (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  activity_id BIGINT NOT NULL,
+  title VARCHAR(120) NOT NULL,
+  description VARCHAR(500) NULL,
+  cover_url VARCHAR(255) NULL,
+  sort_order INT NOT NULL DEFAULT 0,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  deleted TINYINT NOT NULL DEFAULT 0,
+  INDEX idx_activity_album_activity (activity_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS tw_activity_photo (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  album_id BIGINT NOT NULL,
+  activity_id BIGINT NOT NULL,
+  image_url VARCHAR(255) NOT NULL,
+  title VARCHAR(120) NULL,
+  description VARCHAR(500) NULL,
+  photographer VARCHAR(50) NULL,
+  sort_order INT NOT NULL DEFAULT 0,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  deleted TINYINT NOT NULL DEFAULT 0,
+  INDEX idx_activity_photo_album (album_id),
+  INDEX idx_activity_photo_activity (activity_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS tw_observation_log (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  activity_id BIGINT NULL,
+  title VARCHAR(150) NOT NULL,
+  observation_time DATETIME NOT NULL,
+  location VARCHAR(150) NOT NULL,
+  weather VARCHAR(100) NULL,
+  seeing VARCHAR(100) NULL,
+  targets VARCHAR(500) NULL,
+  equipment VARCHAR(500) NULL,
+  record_content LONGTEXT NOT NULL,
+  cover_url VARCHAR(255) NULL,
+  status VARCHAR(20) NOT NULL DEFAULT 'PUBLISHED',
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  deleted TINYINT NOT NULL DEFAULT 0,
+  INDEX idx_observation_status_time (status, observation_time)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS tw_recruit_batch (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  title VARCHAR(120) NOT NULL,
+  intro LONGTEXT NOT NULL,
+  start_time DATETIME NOT NULL,
+  end_time DATETIME NOT NULL,
+  status VARCHAR(30) NOT NULL DEFAULT 'DRAFT',
+  contact_name VARCHAR(50) NULL,
+  contact_account VARCHAR(100) NULL,
+  qq_group VARCHAR(50) NULL,
+  public_name_mode VARCHAR(30) NOT NULL DEFAULT 'NONE',
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  deleted TINYINT NOT NULL DEFAULT 0,
+  INDEX idx_recruit_status_time (status, start_time, end_time)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS tw_recruit_signup (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  batch_id BIGINT NOT NULL,
+  real_name VARCHAR(50) NOT NULL,
+  grade VARCHAR(50) NULL,
+  class_name VARCHAR(100) NULL,
+  phone VARCHAR(30) NOT NULL,
+  contact_account VARCHAR(100) NULL,
+  target_department VARCHAR(80) NULL,
+  has_basis VARCHAR(50) NULL,
+  interest_direction VARCHAR(255) NULL,
+  self_intro VARCHAR(1000) NULL,
+  agree_public_name TINYINT NOT NULL DEFAULT 0,
+  status VARCHAR(20) NOT NULL DEFAULT 'PENDING',
+  audit_remark VARCHAR(500) NULL,
+  audited_by BIGINT NULL,
+  audited_at DATETIME NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  deleted TINYINT NOT NULL DEFAULT 0,
+  INDEX idx_recruit_signup_batch (batch_id),
+  INDEX idx_recruit_signup_status (status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS tw_team_member (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  name VARCHAR(50) NOT NULL,
+  photo_url VARCHAR(255) NULL,
+  position_title VARCHAR(80) NOT NULL,
+  department_name VARCHAR(80) NULL,
+  grade VARCHAR(50) NULL,
+  responsibility VARCHAR(255) NULL,
+  contact VARCHAR(120) NULL,
+  profile VARCHAR(1000) NULL,
+  sort_order INT NOT NULL DEFAULT 0,
+  status VARCHAR(20) NOT NULL DEFAULT 'ENABLED',
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  deleted TINYINT NOT NULL DEFAULT 0,
+  INDEX idx_team_member_status_sort (status, sort_order)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS tw_work_category (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  name VARCHAR(80) NOT NULL,
+  sort_order INT NOT NULL DEFAULT 0,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  deleted TINYINT NOT NULL DEFAULT 0,
+  UNIQUE KEY uk_work_category_name (name)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS tw_work (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  category_id BIGINT NULL,
+  title VARCHAR(120) NOT NULL,
+  author VARCHAR(50) NOT NULL,
+  image_url VARCHAR(255) NOT NULL,
+  shooting_target VARCHAR(120) NULL,
+  shooting_time DATETIME NULL,
+  shooting_location VARCHAR(150) NULL,
+  equipment VARCHAR(500) NULL,
+  software VARCHAR(255) NULL,
+  description VARCHAR(1000) NULL,
+  status VARCHAR(20) NOT NULL DEFAULT 'PUBLISHED',
+  is_recommended TINYINT NOT NULL DEFAULT 0,
+  sort_order INT NOT NULL DEFAULT 0,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  deleted TINYINT NOT NULL DEFAULT 0,
+  INDEX idx_work_category_status (category_id, status),
+  INDEX idx_work_recommended (is_recommended, status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS tw_resource_category (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  name VARCHAR(80) NOT NULL,
+  sort_order INT NOT NULL DEFAULT 0,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  deleted TINYINT NOT NULL DEFAULT 0,
+  UNIQUE KEY uk_resource_category_name (name)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS tw_resource_file (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  category_id BIGINT NULL,
+  title VARCHAR(120) NOT NULL,
+  description VARCHAR(500) NULL,
+  file_url VARCHAR(255) NOT NULL,
+  file_name VARCHAR(255) NOT NULL,
+  file_size BIGINT NOT NULL DEFAULT 0,
+  file_type VARCHAR(50) NULL,
+  download_count BIGINT NOT NULL DEFAULT 0,
+  status VARCHAR(20) NOT NULL DEFAULT 'PUBLISHED',
+  sort_order INT NOT NULL DEFAULT 0,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  deleted TINYINT NOT NULL DEFAULT 0,
+  INDEX idx_resource_category_status (category_id, status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS tw_message_board (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  nickname VARCHAR(80) NOT NULL,
+  contact VARCHAR(120) NULL,
+  message_type VARCHAR(40) NOT NULL DEFAULT 'QUESTION',
+  content VARCHAR(1000) NOT NULL,
+  status VARCHAR(20) NOT NULL DEFAULT 'PENDING',
+  reply_content VARCHAR(1000) NULL,
+  replied_by BIGINT NULL,
+  replied_at DATETIME NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  deleted TINYINT NOT NULL DEFAULT 0,
+  INDEX idx_message_status_time (status, created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS tw_file_info (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  original_name VARCHAR(255) NOT NULL,
+  stored_name VARCHAR(255) NOT NULL,
+  file_url VARCHAR(255) NOT NULL,
+  file_path VARCHAR(500) NOT NULL,
+  file_size BIGINT NOT NULL DEFAULT 0,
+  content_type VARCHAR(100) NULL,
+  biz_type VARCHAR(50) NULL,
+  uploaded_by BIGINT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  deleted TINYINT NOT NULL DEFAULT 0,
+  INDEX idx_file_biz_type (biz_type)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS tw_site_config (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  config_key VARCHAR(100) NOT NULL UNIQUE,
+  config_value TEXT NULL,
+  description VARCHAR(255) NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  deleted TINYINT NOT NULL DEFAULT 0
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+INSERT INTO tw_role (role_code, role_name, description)
+VALUES ('SUPER_ADMIN', 'Super Administrator', 'Full system permissions')
+ON DUPLICATE KEY UPDATE role_name = VALUES(role_name);
+
+INSERT INTO tw_article_category (category_type, name, sort_order)
+VALUES
+  ('NEWS', 'Club News', 10),
+  ('NEWS', 'Activity Notice', 20),
+  ('NEWS', 'Astronomy Info', 30),
+  ('SCIENCE', 'Basic Astronomy', 10),
+  ('SCIENCE', 'Seasonal Star Map', 20),
+  ('SCIENCE', 'Meteor Shower Calendar', 30),
+  ('SCIENCE', 'Observing Skills', 40)
+ON DUPLICATE KEY UPDATE name = VALUES(name);
+
+INSERT INTO tw_work_category (name, sort_order)
+VALUES
+  ('Astronomy Photography', 10),
+  ('Star Trail', 20),
+  ('Moon And Planet', 30),
+  ('Hand Drawing', 40)
+ON DUPLICATE KEY UPDATE name = VALUES(name);
+
+INSERT INTO tw_resource_category (name, sort_order)
+VALUES
+  ('Beginner Guide', 10),
+  ('Equipment', 20),
+  ('Software', 30),
+  ('Document Download', 40)
+ON DUPLICATE KEY UPDATE name = VALUES(name);
